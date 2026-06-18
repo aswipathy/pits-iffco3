@@ -1,0 +1,137 @@
+@model IssueCreateViewModel
+@{
+    ViewData["Title"] = "Log Issue";
+}
+
+<section class="page-header">
+    <div>
+        <span class="panel-kicker">New Report</span>
+        <h1>Log Plant Issue</h1>
+    </div>
+    <a class="button-light" asp-controller="Issue" asp-action="Index">Back to Issues</a>
+</section>
+
+<form asp-controller="Issue" asp-action="Create" method="post" enctype="multipart/form-data" class="form-panel">
+    @Html.AntiForgeryToken()
+    <div asp-validation-summary="ModelOnly" class="validation-summary"></div>
+
+    <div class="form-grid">
+        <div class="form-field wide">
+            <label asp-for="Title"></label>
+            <input asp-for="Title" maxlength="200" />
+            <span asp-validation-for="Title" class="field-error"></span>
+        </div>
+
+        <div class="form-field">
+            <label asp-for="SectionID">Plant Section</label>
+            <select asp-for="SectionID" asp-items="Model.PlantSections"></select>
+            <span asp-validation-for="SectionID" class="field-error"></span>
+        </div>
+
+        <div class="form-field">
+            <label asp-for="EquipmentID">Equipment ID</label>
+            <select asp-for="EquipmentID" class="select2-equipment"></select>
+            <span asp-validation-for="EquipmentID" class="field-error"></span>
+        </div>
+
+        <div class="form-field">
+            <label asp-for="IssueType">Issue Type</label>
+            <select asp-for="IssueType" asp-items="Model.IssueTypes"></select>
+            <span asp-validation-for="IssueType" class="field-error"></span>
+        </div>
+
+        <div class="form-field">
+            <label asp-for="Severity"></label>
+            <select asp-for="Severity" asp-items="Model.SeverityLevels"></select>
+            <span asp-validation-for="Severity" class="field-error"></span>
+        </div>
+
+        <div class="form-field">
+            <label asp-for="LocationTag">Location / Tag</label>
+            <input asp-for="LocationTag" maxlength="150" />
+            <span asp-validation-for="LocationTag" class="field-error"></span>
+        </div>
+
+        <div class="form-field">
+            <label asp-for="Attachment">Attachment</label>
+            <input asp-for="Attachment" type="file" accept=".jpg,.jpeg,.png,.pdf" />
+            <span asp-validation-for="Attachment" class="field-error"></span>
+        </div>
+
+        <div class="form-field wide">
+            <label asp-for="Description"></label>
+            <textarea asp-for="Description" rows="8"></textarea>
+            <span asp-validation-for="Description" class="field-error"></span>
+        </div>
+    </div>
+
+    <div class="form-actions">
+        <button type="submit" class="button-primary">Submit Issue</button>
+        <a class="button-light" asp-controller="Issue" asp-action="Index">Cancel</a>
+    </div>
+</form>
+
+@section Scripts {
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.13/css/select2.min.css" rel="stylesheet" />
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.13/js/select2.min.js"></script>
+    
+    <style>
+        /* Select2 overrides to match PITS premium design system styling */
+        .select2-container {
+            width: 100% !important;
+        }
+        .select2-container--default .select2-selection--single {
+            height: 40px !important;
+            padding: 5px 6px;
+            border: 1px solid #c9d5d2 !important;
+            border-radius: 4px !important;
+            background-color: #ffffff !important;
+            transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+        }
+        .select2-container--default .select2-selection--single .select2-selection__rendered {
+            color: #1b2c32 !important;
+            line-height: 28px !important;
+            font-size: 14px;
+        }
+        .select2-container--default .select2-selection--single .select2-selection__arrow {
+            height: 38px !important;
+        }
+        .select2-container--default.select2-container--focus .select2-selection--single,
+        .select2-container--default.select2-container--open .select2-selection--single {
+            border-color: #0f6b5f !important;
+            outline: 0;
+            box-shadow: 0 0 0 0.2rem rgba(15, 107, 95, 0.15);
+        }
+        .select2-dropdown {
+            border: 1px solid #c9d5d2 !important;
+            border-radius: 4px !important;
+            box-shadow: 0 4px 12px rgba(28, 46, 53, .1);
+        }
+    </style>
+
+    <script>
+        $(document).ready(function () {
+            $('.select2-equipment').select2({
+                placeholder: 'Search and select equipment...',
+                minimumInputLength: 2,
+                ajax: {
+                    url: '@Url.Action("GetEquipmentTags", "Issue")',
+                    dataType: 'json',
+                    delay: 250,
+                    data: function (params) {
+                        return {
+                            searchTerm: params.term
+                        };
+                    },
+                    processResults: function (data) {
+                        return {
+                            results: data.results
+                        };
+                    },
+                    cache: true
+                }
+            });
+        });
+    </script>
+}
